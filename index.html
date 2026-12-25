@@ -58,6 +58,11 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
   <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="4" y="12" width="22" height="15" rx="2" fill="#e8434f"/><rect x="2" y="8" width="26" height="6" rx="2" fill="#ff5d68"/><rect x="13" y="8" width="4" height="19" fill="#ffcf6b"/><path d="M15 8c-3-6-9-5-7-1 1 2 4 1 7 1zm0 0c3-6 9-5 7-1-1 2-4 1-7 1z" fill="#ffcf6b"/></svg>
   <span id="cnt">0/0</span>
 </div>
+<style>
+#ses{position:fixed;top:max(12px,env(safe-area-inset-top));right:14px;width:48px;height:48px;padding:0;display:grid;place-items:center;background:#08112aa8;border:1px solid #ffffff26;box-shadow:none;backdrop-filter:blur(6px)}
+#ses .x{display:none}#ses.off .x{display:block}#ses.off .w{display:none}
+</style>
+<button id="ses" class="hide" aria-label="Sesi kapat"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><path class="w" d="M16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/><path class="x" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
 <div id="hint" class="hide">Kutuya dokun</div>
 
 <style>
@@ -119,8 +124,35 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
     <h2 id="fT"></h2>
     <p id="fM" style="margin-top:14px;font-size:18px"></p>
     <p class="sig" id="fS"></p>
+    <button id="toWall">Fotoğraflarımız</button>
     <button id="again">Baştan izle</button>
   </div>
+</div>
+<style>
+#fin #toWall{background:var(--gold);color:var(--ink);box-shadow:0 6px 0 #c9973a}
+#wall{background:linear-gradient(#08112af2,#1a2c5cf2);display:flex;flex-direction:column;align-items:center;gap:14px;overflow:hidden auto;text-align:center;padding:14px 8px}
+#wall h2{margin-top:auto}#wall>button{margin-bottom:auto}
+#wall h2{font-size:clamp(26px,6vw,36px);color:var(--gold)}#wall>button{flex:none}
+.tree{position:relative;width:min(600px,92vw,54vh);flex:none;padding:13% 0 11%}
+.tree>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.row{position:relative;display:flex;justify-content:center;gap:2.4%;margin-bottom:3%}
+@keyframes sway{from{transform:rotate(-3.5deg)}to{transform:rotate(3.5deg)}}
+.row button{width:21.5%;min-height:0;padding:3.5% 1.1% 1.4%;border-radius:5px;background:#fffdf8;box-shadow:0 6px 14px #0007;transform-origin:50% 0;animation:sway 2.8s ease-in-out infinite alternate;position:relative}
+.row button::before{content:"";position:absolute;left:50%;top:-5px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--red);box-shadow:0 2px 3px #0006}
+.row button:nth-child(even){animation-delay:-1.4s}.row img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:2px}
+#big{background:#050b1fee;grid-template-rows:minmax(0,1fr) auto;gap:12px;text-align:center}
+#big img{max-width:100%;max-height:100%;object-fit:contain;border-radius:12px;border:8px solid #fffdf8;box-shadow:0 20px 50px #000a}
+#big h3{font:600 22px/1.2 Fredoka,sans-serif;margin:0;color:var(--gold)}#big p{margin:4px 0 12px;font-size:15px;opacity:.8}
+#big nav{display:flex;gap:10px;justify-content:center}#big nav button{padding:12px 20px}
+</style>
+<div id="wall" class="ov hide" role="dialog" aria-modal="true" aria-labelledby="wT">
+  <h2 id="wT">Bizim ağacımız</h2>
+  <div class="tree"><svg viewBox="0 0 100 130" preserveAspectRatio="none" aria-hidden="true"><path d="M44 112h12v18H44z" fill="#5a3b28"/><path d="M50 6L78 48H68L92 84H80L104 118H-4L20 84H8L32 48H22z" fill="#1d5a45"/><path d="M50 6L78 48H68L92 84H80L104 118H50z" fill="#17493a"/><path d="M50 -3l2.6 5.6 6 .7-4.4 4 1.2 5.9L50 10.200l-5.400 3 1.200-5.900-4.400-4 6-.7z" fill="#ffcf6b"/></svg><div id="wR"></div></div>
+  <button id="wB">Geri dön</button>
+</div>
+<div id="big" class="ov hide" role="dialog" aria-modal="true" aria-labelledby="bT">
+  <img id="bI" alt="">
+  <div><h3 id="bT"></h3><p id="bD"></p><nav><button id="bP">Önceki</button><button id="bX">Kapat</button><button id="bN">Sonraki</button></nav></div>
 </div>
 
 <script>
@@ -138,17 +170,17 @@ const AYAR={
 // tur: "Anı" | "Söz" | "Kupon" | "Hediye"   foto: "foto1.jpg" gibi (boş bırakılırsa çizim çıkar)
 const HEDIYELER=[
   // Anılar tarih sırasıyla; kupon ve sözler aralarına serpiştirildi
-  {tur:"Anı",baslik:"Yeni arabamızdaki ilk fotoğrafımız",metin:"Yeni arabamızın kokusu daha üstündeyken çektiğimiz ilk kare. O gün o koltuklara sadece ikimiz değil, birlikte gideceğimiz bütün yollar da sığmıştı. Senin bu gülüşün oldukça, hangi yola çıkarsak çıkalım en güzel manzara hep yanımda olacak.",tarih:"13 Şubat 2026",foto:"foto-0213.jpg"},
-  {tur:"Anı",baslik:"Kütüphane günlerimiz",metin:"KPSS için kütüphaneye gittiğimiz o günlerden biri. Önümüzde kitaplar, kafamızda sınav vardı ama mola verdiğimiz her an yüzümüz gülüyordu. Seninle en yorucu çalışma günü bile güzel bir anıya dönüştü. İyi ki bu yolu da birlikte yürüyoruz.",tarih:"3 Mart 2026",foto:"foto-0303.jpg",pos:"50% 35%"},
+  {yer:"araba",tur:"Anı",baslik:"Yeni arabamızdaki ilk fotoğrafımız",metin:"Yeni arabamızın kokusu daha üstündeyken çektiğimiz ilk kare. O gün o koltuklara sadece ikimiz değil, birlikte gideceğimiz bütün yollar da sığmıştı. Senin bu gülüşün oldukça, hangi yola çıkarsak çıkalım en güzel manzara hep yanımda olacak.",tarih:"13 Şubat 2026",foto:"foto-0213.jpg"},
+  {yer:"kutuphane",tur:"Anı",baslik:"Kütüphane günlerimiz",metin:"KPSS için kütüphaneye gittiğimiz o günlerden biri. Önümüzde kitaplar, kafamızda sınav vardı ama mola verdiğimiz her an yüzümüz gülüyordu. Seninle en yorucu çalışma günü bile güzel bir anıya dönüştü. İyi ki bu yolu da birlikte yürüyoruz.",tarih:"3 Mart 2026",foto:"foto-0303.jpg",pos:"50% 35%"},
   {tur:"Kupon",baslik:"Kupon: Bir gün tamamen senin",metin:"Bu kuponu istediğin gün kullanabilirsin. O gün kahvaltıdan film seçimine kadar her karar senin.",tarih:"",foto:""},
-  {tur:"Anı",baslik:"Yasin'in nikâhı",metin:"Yasin'in nikâhına birlikte gittiğimiz o gün çok güzeldi. Herkes gelinle damada bakarken ben dönüp dönüp sana bakıyordum. Yanımda böyle bir güzellikle o salona girmek göğsümü kabarttı. O gün bir kez daha anladım ki seninle her yere gurur duyarak gidiyorum.",tarih:"30 Mart 2026",foto:"foto-0330.jpg",pos:"50% 40%"},
-  {tur:"Anı",baslik:"Aleyna'nın nişanı",metin:"Aleyna'nın nişanında, o bordo elbisenle yanımda durduğun an. Fotoğrafa her baktığımda aynı şeyi düşünüyorum: ne kadar şanslıyım. Başkalarının mutlu gününde bile en güzel his, senin yanında olmaktı.",tarih:"29 Mayıs 2026",foto:"foto-0529.jpg",pos:"50% 30%"},
-  {tur:"Anı",baslik:"İlk konserimiz",metin:"Birlikte gittiğimiz ilk konser: Murat Boz. Binlerce kişinin arasında şarkılar çalarken benim için sahnede olandan çok yanımdaki vardı. O gece öptüğüm o yanak, bütün konserin en güzel anıydı. Daha nice konsere, nice şarkıya el ele.",tarih:"13 Eylül 2026",foto:"foto-0913.jpg",pos:"52% 40%"},
-  {tur:"Anı",baslik:"O enfes yemekler",metin:"Birlikte yediğimiz o enfes yemeklerden biri. Önünde kocaman bir pizza, yüzünde o tatlı \"bunu bitiririz\" bakışı. Bana sorarsan o akşamın en lezzetli şeyi yemek değil, karşımda oturan sendin. Daha keşfedeceğimiz çok sofra var.",tarih:"14 Eylül 2026",foto:"foto-0914.jpg",pos:"50% 35%"},
+  {yer:"nikah",tur:"Anı",baslik:"Yasin'in nikâhı",metin:"Yasin'in nikâhına birlikte gittiğimiz o gün çok güzeldi. Herkes gelinle damada bakarken ben dönüp dönüp sana bakıyordum. Yanımda böyle bir güzellikle o salona girmek göğsümü kabarttı. O gün bir kez daha anladım ki seninle her yere gurur duyarak gidiyorum.",tarih:"30 Mart 2026",foto:"foto-0330.jpg",pos:"50% 40%"},
+  {yer:"nisan",tur:"Anı",baslik:"Aleyna'nın nişanı",metin:"Aleyna'nın nişanında, o bordo elbisenle yanımda durduğun an. Fotoğrafa her baktığımda aynı şeyi düşünüyorum: ne kadar şanslıyım. Başkalarının mutlu gününde bile en güzel his, senin yanında olmaktı.",tarih:"29 Mayıs 2026",foto:"foto-0529.jpg",pos:"50% 30%"},
+  {yer:"konser",tur:"Anı",baslik:"İlk konserimiz",metin:"Birlikte gittiğimiz ilk konser: Murat Boz. Binlerce kişinin arasında şarkılar çalarken benim için sahnede olandan çok yanımdaki vardı. O gece öptüğüm o yanak, bütün konserin en güzel anıydı. Daha nice konsere, nice şarkıya el ele.",tarih:"13 Eylül 2026",foto:"foto-0913.jpg",pos:"52% 40%"},
+  {yer:"yemek",tur:"Anı",baslik:"O enfes yemekler",metin:"Birlikte yediğimiz o enfes yemeklerden biri. Önünde kocaman bir pizza, yüzünde o tatlı \"bunu bitiririz\" bakışı. Bana sorarsan o akşamın en lezzetli şeyi yemek değil, karşımda oturan sendin. Daha keşfedeceğimiz çok sofra var.",tarih:"14 Eylül 2026",foto:"foto-0914.jpg",pos:"50% 35%"},
   {tur:"Söz",baslik:"Sende sevdiğim şeyler",metin:"Gülüşün, sabah uykulu hâlin, en kötü günümde bile beni güldürmen... Liste o kadar uzun ki bu kutuya sığmadı.",tarih:"",foto:""},
-  {tur:"Anı",baslik:"Memleketim Adana'da",metin:"Memleketim Adana'ya birlikte ilk gidişimiz. Benim büyüdüğüm sokakları seninle yürümek, kebabın en güzelini sana yedirmek ve o yan bakışlı hâllerini izlemek... Adana'yı hep sevdim ama seninle gezince bambaşka bir şehir oldu.",tarih:"4 Ekim 2026",foto:["foto-1004a.jpg","foto-1004b.jpg"],pos:"50% 32%"},
+  {yer:"adana",tur:"Anı",baslik:"Memleketim Adana'da",metin:"Memleketim Adana'ya birlikte ilk gidişimiz. Benim büyüdüğüm sokakları seninle yürümek, kebabın en güzelini sana yedirmek ve o yan bakışlı hâllerini izlemek... Adana'yı hep sevdim ama seninle gezince bambaşka bir şehir oldu.",tarih:"4 Ekim 2026",foto:["foto-1004a.jpg","foto-1004b.jpg"],pos:"50% 32%"},
   {tur:"Söz",baslik:"2027 için bir söz",metin:"Bu yıl birlikte hiç gitmediğimiz bir şehre gideceğiz. Bavulu şimdiden hazırlamaya başlayabilirsin.",tarih:"",foto:""},
-  {tur:"Anı",baslik:"Yıldönümümüz ve ilk çiçeğin",metin:"Hem yıldönümümüz hem de sana ilk kez çiçek aldığım gün. Kucağındaki o kocaman buketten daha güzel olan tek şey yüzündeki gülümsemeydi. O an anladım ki bundan sonra seni mutlu etmek için bahane aramama gerek yok, yeter ki sen hep böyle gülümse.",tarih:"9 Kasım 2026",foto:"foto-1109.jpg",pos:"60% 18%"}
+  {yer:"cicek",tur:"Anı",baslik:"Yıldönümümüz ve ilk çiçeğin",metin:"Hem yıldönümümüz hem de sana ilk kez çiçek aldığım gün. Kucağındaki o kocaman buketten daha güzel olan tek şey yüzündeki gülümsemeydi. O an anladım ki bundan sonra seni mutlu etmek için bahane aramama gerek yok, yeter ki sen hep böyle gülümse.",tarih:"9 Kasım 2026",foto:"foto-1109.jpg",pos:"60% 18%"}
 ];
 // Mektuplar: kutuların arasındaki zarflar. sonra: kaçıncı kutudan sonra çıksın (0 = en başta)
 const MEKTUPLAR=[
@@ -241,7 +273,8 @@ function hills(){
 function houses(){
   const f=.6;world(f);const o=camX*f;
   x.fillStyle='#dbe5f5';x.fillRect(o-10,486,VW+30,300);
-  for(let k=Math.floor(o/250)-1;k<(o+VW)/250+2;k++){const r=hs(k+999);if(r<.42){const w=k*250+hs(k+5)*120;pine(w,492,54+hs(k+7)*30,'#24564f',true);continue}
+  const vx=VEN.map(venX);
+  for(let k=Math.floor(o/250)-1;k<(o+VW)/250+2;k++){const r=hs(k+999);if(vx.some(q=>k*250+60>q-175&&k*250+60<q+135))continue;if(r<.42){const w=k*250+hs(k+5)*120;pine(w,492,54+hs(k+7)*30,'#24564f',true);continue}
     const w=k*250+r*70,hw=64+hs(k+3)*34,hh=44+hs(k+4)*22,b=494,c=['#a8433f','#3e5c8a','#7a5a3a','#5b6b3a'][k&3];
     x.fillStyle=c;x.fillRect(w,b-hh,hw,hh);
     x.fillStyle='#5c3f33';x.fillRect(w+hw*.7,b-hh-30,9,22);
@@ -250,6 +283,68 @@ function houses(){
     x.fillStyle='#3a2a22';x.fillRect(w+hw*.42,b-24,13,24);
   }
 }
+function sign(q,a,c,fs,bg,fg){x.font=`600 ${fs}px Fredoka,Nunito,sans-serif`;const w=x.measureText(q).width+fs*1.2;x.fillStyle=bg;rr(a-w/2,c-fs*.8,w,fs*1.6,4);x.fill();x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';x.fillText(q,a,c+1);x.textAlign='start';x.textBaseline='alphabetic'}
+const box=(c,a,d,w,h)=>{x.fillStyle=c;x.fillRect(a,d,w,h)},dot=(c,a,d,r)=>{x.fillStyle=c;x.beginPath();x.arc(a,d,r,0,7);x.fill()},poly=(c,...p)=>{x.fillStyle=c;x.beginPath();p.forEach(q=>x.lineTo(q[0],q[1]));x.fill()};
+const LC=['#ffcf6b','#ff7a83','#8fc0ff','#ffffff'];
+function lights(a,c,d,e,n,sag){for(let k=0;k<=n;k++){const q=k/n,u=a+(d-a)*q,v=c+(e-c)*q+Math.sin(q*Math.PI)*sag;x.globalAlpha=.55+.45*Math.sin(t*3+k*1.7);dot(LC[k%4],u,v,2.4)}x.globalAlpha=1}
+function flower(a,c,r,col){for(let k=0;k<5;k++){const u=k*1.257;dot(col,a+Math.cos(u)*r,c+Math.sin(u)*r,r*.72)}dot('#ffe08a',a,c,r*.55)}
+function palm(a,c,h){x.strokeStyle='#7a5a3a';x.lineWidth=6;x.lineCap='round';x.beginPath();x.moveTo(a,c);x.quadraticCurveTo(a+5,c-h*.5,a+2,c-h);x.stroke();
+  x.strokeStyle='#2f7d55';x.lineWidth=5;for(let k=0;k<7;k++){const u=Math.PI*(1.02+k*.16)+Math.sin(t+k)*.03;x.beginPath();x.moveTo(a+2,c-h);x.quadraticCurveTo(a+2+Math.cos(u)*22,c-h+Math.sin(u)*24,a+2+Math.cos(u)*36,c-h+Math.sin(u)*14+13);x.stroke()}}
+const YER={ // her anının arkasındaki mekân; a: orta nokta, zemin y=494
+  araba(a){glow(a,470,110,'rgba(255,215,140,.35)');
+    x.fillStyle='rgba(40,60,100,.22)';x.beginPath();x.ellipse(a,495,88,7,0,0,7);x.fill();
+    x.fillStyle='#39465f';x.beginPath();x.moveTo(a-50,452);x.quadraticCurveTo(a-36,420,a-14,419);x.lineTo(a+22,419);x.quadraticCurveTo(a+42,421,a+56,452);x.fill();
+    x.fillStyle='#46556f';rr(a-84,448,168,34,13);x.fill();
+    poly('#ffe3a6',[a-40,450],[a-29,427],[a-2,426],[a-2,450]);poly('#ffe3a6',[a+4,450],[a+4,426],[a+24,426],[a+43,450]);
+    box('#2f3b52',a-84,470,168,5);dot('#fff3c4',a+80,460,5);dot('#e8434f',a-80,460,4);glow(a+86,460,34,'rgba(255,240,180,.6)');
+    for(const q of[-50,50]){dot('#1b2233',a+q,482,14);dot('#c9d3e4',a+q,482,6.5)}
+    box('#e8434f',a-3,417,6,65);x.fillStyle='#e8434f';x.beginPath();x.ellipse(a-13,411,13,7.5,.45,0,7);x.ellipse(a+13,411,13,7.5,-.45,0,7);x.fill();dot('#ff7a83',a,414,5)},
+  kutuphane(a){box('#d9cbb2',a-100,398,200,96);poly('#efe4cf',[a-112,400],[a,352],[a+112,400]);box('#efe4cf',a-108,398,216,9);
+    for(const q of[-1,1])for(let k=0;k<2;k++){const u=a+q*(40+k*34)-11;box('#ffd98a',u,418,22,44);for(let r=0;r<3;r++)for(let z=0;z<5;z++)box(['#a8433f','#3e5c8a','#2f7d55','#7a5a3a','#d99a1e'][(z+r*2)%5],u+2+z*4,421+r*14,3,10)}
+    for(const q of[-92,-24,24,92])box('#f7efdf',a+q-5,407,10,87);box('#5c3f33',a-15,440,30,54);dot('#ffcf6b',a+9,468,2);box('#c9b998',a-112,488,224,6);
+    poly('#f6f9ff',[a-116,400],[a,349],[a+116,400],[a+108,400],[a,357],[a-108,400]);sign('KÜTÜPHANE',a,387,11,'#5c3f33','#fff3dc')},
+  nikah(a){glow(a,430,120,'rgba(255,200,200,.35)');box('#e9dfe6',a-60,486,120,8);
+    x.strokeStyle='#f7f0ea';x.lineWidth=8;x.beginPath();x.moveTo(a-50,488);x.lineTo(a-50,420);x.arc(a,420,50,Math.PI,0);x.lineTo(a+50,488);x.stroke();
+    for(let k=0;k<=22;k++){const u=Math.PI*(1+k/22);x.fillStyle='#3f8a5a';x.beginPath();x.ellipse(a+Math.cos(u)*52,420+Math.sin(u)*52,6,3.4,u,0,7);x.fill();if(k%2)flower(a+Math.cos(u)*50,420+Math.sin(u)*50,4,['#ff8fa0','#ffffff','#e8434f'][k%3])}
+    for(const q of[-50,50])for(let k=0;k<4;k++)flower(a+q+(k%2?4:-4),428+k*15,3.6,['#ffffff','#ff8fa0'][k%2]);
+    x.lineWidth=4;x.strokeStyle='#ffcf6b';for(const q of[-7,7]){x.beginPath();x.arc(a+q,428,11,0,7);x.stroke()}dot('#e9f6ff',a-7,415,4);
+    for(const q of[-1,1])for(let k=0;k<3;k++){const u=a+q*(80+k*11),v=420-k%2*18+Math.sin(t*1.5+k)*3;x.strokeStyle='rgba(255,255,255,.6)';x.lineWidth=1;x.beginPath();x.moveTo(u,v+9);x.lineTo(a+q*90,488);x.stroke();x.fillStyle=['#ff8fa0','#ffffff','#ffcf6b'][k];x.beginPath();x.ellipse(u,v,8,10,0,0,7);x.fill()}
+    sign('Mutluluklar',a,462,11,'#ffffff','#c73a49')},
+  nisan(a){box('#eeeae4',a-105,398,150,96);x.fillStyle='#d6cfc5';for(let r=0;r<9;r++)for(let z=0;z<8;z++)x.fillRect(a-103+z*19+(r%2)*9,401+r*10.5,14,1.4);
+    box('#f8fbff',a-110,392,160,8);box('#22293a',a-92,424,104,70);for(let k=0;k<3;k++)box('#ffd98a',a-88+k*34,428,29,64);
+    box('#22293a',a-88,455,97,2);for(let k=0;k<3;k++){box('#fff',a-82+k*34,472,17,3);flower(a-74+k*34,466,3,'#ff8fa0')}
+    box('#2f7d48',a+48,420,62,74);for(let k=0;k<34;k++)dot(['#3f9a5b','#276b3e','#55ad6c'][k%3],a+51+hs(k+61)*56,423+hs(k+91)*68,3.4);
+    lights(a-108,400,a+110,418,18,20);x.fillStyle='#c73a49';heart(a+79,455,1.5,1);sign('Nişan',a-40,411,12,'#7a2740','#fff')},
+  konser(a){box('#1b2140',a-112,376,224,96);
+    for(let k=0;k<5;k++){const u=a-88+k*44,v=Math.sin(t*1.4+k*1.3)*34;x.globalAlpha=.34;poly(['#ff5d8a','#8f7bff','#5fd0ff','#ffcf6b','#ff5d8a'][k],[u-3,380],[u+3,380],[u+v+20,470],[u+v-20,470]);x.globalAlpha=1;dot('#fff',u,380,3.4)}
+    x.strokeStyle='#55608a';x.lineWidth=4;x.strokeRect(a-112,374,224,98);sign('MURAT BOZ',a,400,17,'#e0326a','#fff');
+    for(const q of[-1,1]){box('#0e1328',a+q*98-13,420,26,52);dot('#39426b',a+q*98,434,8);dot('#39426b',a+q*98,456,9)}
+    x.strokeStyle='#dfe6f5';x.lineWidth=2;x.beginPath();x.moveTo(a,470);x.lineTo(a,434);x.stroke();dot('#dfe6f5',a,431,4);box('#2b3358',a-118,470,236,24);
+    for(let k=0;k<17;k++){const u=a-112+k*14,v=488-Math.abs(Math.sin(t*3+k*1.9))*5;dot('#0f1530',u,v,6);x.strokeStyle='#0f1530';x.lineWidth=3;if(k%3===0){x.beginPath();x.moveTo(u+4,v+4);x.lineTo(u+8,v-13);x.stroke()}}},
+  yemek(a){box('#a8623a',a-104,392,208,102);x.fillStyle='#8f5030';for(let r=0;r<8;r++)for(let z=0;z<8;z++)x.fillRect(a-102+z*24+(r%2)*11,398+r*12,17,1.4);
+    glow(a-60,488,84,'rgba(255,160,60,.6)');glow(a+70,488,76,'rgba(190,110,255,.5)');
+    for(let k=0;k<6;k++)box('#c98a58',a-98+k*37,386,11,13);box('#f8fbff',a-108,381,216,7);
+    for(const q of[-72,-28,50]){box('#ffcf7a',a+q,414,20,30);x.strokeStyle='#3a2a22';x.lineWidth=1.4;for(let k=1;k<4;k++){x.beginPath();x.moveTo(a+q+k*5,414);x.lineTo(a+q+k*5,444);x.stroke()}}
+    lights(a-104,396,a+104,396,16,12);sign('Pizzeria',a+14,406,12,'#3a2a22','#ffcf6b');
+    box('#4a3326',a+2,474,66,5);box('#4a3326',a+32,478,5,16);x.fillStyle='#e9b25c';x.beginPath();x.ellipse(a+35,471,24,6,0,0,7);x.fill();x.fillStyle='#f6d98a';x.beginPath();x.ellipse(a+35,470,20,4.4,0,0,7);x.fill();
+    for(const [u,v] of[[-11,0],[-2,-2],[8,0],[1,2],[14,-1]])dot(u%2?'#3f8a5a':'#d3303a',a+35+u,470+v,1.9);
+    for(let k=0;k<3;k++){const q=(t*.5+k/3)%1;dot(`rgba(255,255,255,${.35*(1-q)})`,a+26+k*9+Math.sin(q*6)*3,464-q*22,2.4+q*2.5)}},
+  adana(a){box('#4f7fc0',a-124,476,248,18);for(let k=0;k<9;k++)box('rgba(255,255,255,.35)',a-118+k*28+Math.sin(t+k)*4,481+k%3*4,13,1.6);
+    x.fillStyle='#cdb48c';x.beginPath();x.moveTo(a-124,452);x.quadraticCurveTo(a,410,a+124,452);x.lineTo(a+124,490);x.lineTo(a-124,490);x.fill();
+    for(let k=-3;k<=3;k++){const w=k?12.5:16,h=462-(3-Math.abs(k))*6;x.fillStyle='#4f7fc0';x.beginPath();x.moveTo(a+k*34-w,490);x.lineTo(a+k*34-w,h);x.arc(a+k*34,h,w,Math.PI,0);x.lineTo(a+k*34+w,490);x.fill();x.strokeStyle='#a58a60';x.lineWidth=2;x.beginPath();x.arc(a+k*34,h,w+1,Math.PI,0);x.stroke()}
+    x.strokeStyle='#f6f9ff';x.lineWidth=5;x.beginPath();x.moveTo(a-124,451);x.quadraticCurveTo(a,409,a+124,451);x.stroke();
+    palm(a-100,494,94);palm(a+104,494,82);for(const q of[-52,0,52])glow(a+q,430,24,'rgba(255,215,130,.6)');sign('ADANA',a,396,17,'#e07b1f','#fff');box('#5a4632',a-30,409,3,14);box('#5a4632',a+27,409,3,14)},
+  cicek(a){box('#f3d3d6',a-82,404,164,90);box('#ffe3a6',a-70,440,66,40);box('#7a2740',a+18,436,36,58);box('#ffe3a6',a+23,441,26,28);
+    for(let k=0;k<8;k++){x.fillStyle=k%2?'#fff':'#e0526a';x.beginPath();x.moveTo(a-88+k*22,420);x.lineTo(a-66+k*22,420);x.lineTo(a-66+k*22,432);x.arc(a-77+k*22,432,11,0,Math.PI);x.fill()}
+    box('#f8fbff',a-88,398,176,8);sign('ÇİÇEKÇİ',a-6,413,12,'#7a2740','#fff');
+    for(let k=0;k<5;k++)flower(a-62+k*13,472-(k%2)*8,4.6,['#c9a3ff','#ff8fa0','#ffffff'][k%3]);
+    for(const [u,c] of[[-78,'#ff8fa0'],[-54,'#c9a3ff'],[-30,'#e8434f'],[-6,'#ffffff'],[68,'#c9a3ff'],[90,'#ff8fa0']]){poly('#8a97ad',[a+u-8,480],[a+u+8,480],[a+u+6,495],[a+u-6,495]);for(let k=0;k<3;k++)flower(a+u-6+k*6,475-(k%2)*6,3.8,c)}
+    lights(a-86,400,a+86,400,12,-10)}
+};
+const VEN=STOPS.map((q,j)=>q.k==='g'&&YER[HEDIYELER[q.i].yer]?{j,f:YER[HEDIYELER[q.i].yer]}:null).filter(Boolean);
+// figürler kutunun önünde durduğunda mekân tam arkalarında kalır
+const venX=v=>(SX[v.j]-84-VW*.32)*.6+Math.min(VW*.62,VW*.32+190);
+function places(){world(.6);const o=camX*.6;for(const v of VEN){const a=venX(v);if(a>o-190&&a<o+VW+190){x.save();v.f(a);x.restore()}}}
 function ground(){
   world(1);const o=camX;
   x.fillStyle='#eef3fb';x.fillRect(o-10,500,VW+30,400);
@@ -480,7 +575,7 @@ function loop(now){
   const tc=px-VW*(st==='end'||(st==='scene'&&sc==='final')?.28:.32);camX+=(tc-camX)*Math.min(1,dt*3.5);
   if(party){fwT-=dt;if(fwT<=0){fwT=.45+Math.random()*.5;const fx=camX+VW*(.15+Math.random()*.7),fy=-oy/s+(160+Math.random()*120)/s*s*.9+40;
     burst(fx,Math.min(fy,330),46,150,[['#ff5d68','#ffcf6b'],['#7fb3ff','#ffffff'],['#ffcf6b','#ffffff'],['#9cf0c8','#ffcf6b']][Math.floor(Math.random()*4)],60,1.6)}}
-  sky();if(st==='scene'&&sc==='yildiz')shootingStar();mountains();hills();houses();ground();tree();snowHeart();
+  sky();if(st==='scene'&&sc==='yildiz')shootingStar();mountains();hills();houses();places();ground();tree();snowHeart();
   for(let i=0;i<N;i++)gift(i);
   couple();particles(dt);snow(st==='scene'&&sc==='dans'?dt*.35:dt);
   requestAnimationFrame(loop);
@@ -489,10 +584,25 @@ requestAnimationFrame(loop);
 
 /* ---------- ses ---------- */
 let ac;
+let mst,mute=false,mT=0,mI=0,mOn=0;try{mute=localStorage.getItem('sessiz')==='1'}catch(e){}
+function out(){if(!mst){mst=ac.createGain();mst.gain.value=mute?0:1;mst.connect(ac.destination)}return mst}
+// Bu site için yazılmış müzik kutusu valsi: her satır bir ölçü [kök, 3'lü, 5'li | altı sekizlik nota]
+const VALS=[[48,64,67,76,0,0,79,0,76],[45,60,64,81,0,0,0,79,76],[41,60,65,77,0,0,81,0,77],[43,62,67,79,0,0,0,0,0],[48,64,67,84,0,0,83,0,79],[52,59,67,76,0,0,79,0,0],[41,60,65,77,0,76,74,0,72],[43,59,65,74,0,0,0,0,0],
+  [45,60,64,81,0,0,84,0,81],[52,59,67,79,0,0,0,76,79],[41,60,65,81,0,79,77,0,76],[48,64,67,79,0,0,0,0,0],[50,62,65,77,0,0,74,0,77],[43,62,65,83,0,0,81,0,79],[48,64,67,84,0,0,0,79,76],[48,64,67,72,0,0,0,0,0]];
+function nota(m,at,v,d){for(const [k,w] of[[1,1],[3,.18],[5,.05]]){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=440*2**((m-69)/12)*k;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(v*w,at+.008);g.gain.exponentialRampToValueAtTime(.0001,at+d/Math.sqrt(k));o.connect(g).connect(out());o.start(at);o.stop(at+d)}}
+function muzik(){ // notaları az önceden sıraya koyar
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume?.();if(mOn)return;mT=ac.currentTime+.5;mI=0;
+    mOn=setInterval(()=>{if(ac.state!=='running')return;if(mT<ac.currentTime)mT=ac.currentTime+.1;
+      while(mT<ac.currentTime+1.2){const q=VALS[Math.floor(mI/6)%16],e=mI%6;if(e%2===0)nota(q[e/2],mT,e?.028:.05,1.3);if(q[3+e])nota(q[3+e],mT,.085,1.9);mT+=.29;mI++}},300)}catch(e){}
+}
+function sesCiz(){$('ses').setAttribute('aria-label',mute?'Sesi aç':'Sesi kapat');$('ses').classList.toggle('off',mute)}
+$('ses').onclick=()=>{mute=!mute;try{localStorage.setItem('sessiz',mute?'1':'0')}catch(e){}muzik();if(ac)out().gain.setTargetAtTime(mute?0:1,ac.currentTime,.06);sesCiz()};sesCiz();
+document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
+addEventListener('pointerdown',()=>{if(ac&&ac.state==='suspended'&&!document.hidden)ac.resume()});
 function chime(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const n=ac.currentTime;
   [784,988,1175,1568].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
     g.gain.setValueAtTime(0,n+i*.09);g.gain.linearRampToValueAtTime(.16,n+i*.09+.01);g.gain.exponentialRampToValueAtTime(.0001,n+i*.09+1.1);
-    o.connect(g).connect(ac.destination);o.start(n+i*.09);o.stop(n+i*.09+1.2)})}catch(e){}}
+    o.connect(g).connect(out());o.start(n+i*.09);o.stop(n+i*.09+1.2)})}catch(e){}}
 
 /* ---------- hediye kartı ---------- */
 function art(tur){
@@ -531,9 +641,16 @@ function openLetter(m){
   twDone=fin;
   setTimeout(()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return fin();tw=setInterval(()=>{k++;M.textContent=txt.slice(0,k);if(k>=txt.length)fin()},38)},1300);
 }
+const FOTO=HEDIYELER.flatMap(h=>[].concat(h.foto||[]).map(f=>({f,h})));let bi=0;
+function wall(){const R=$('wR');if(!R.children.length){ // ağaç biçimi: her sıra bir öncekinden kalabalık
+    let k=0,n=2;while(k<FOTO.length){const r=document.createElement('div');r.className='row';for(let z=0;z<n&&k<FOTO.length;z++,k++){const i=k,e=document.createElement('button'),m=new Image();m.src=FOTO[i].f;m.alt=FOTO[i].h.baslik;if(FOTO[i].h.pos)m.style.objectPosition=FOTO[i].h.pos;e.appendChild(m);e.onclick=()=>big(i);r.appendChild(e)}R.appendChild(r);n=Math.min(4,n+1)}}
+  $('wall').classList.remove('hide');$('wB').focus({preventScroll:true})}
+function big(i){bi=(i+FOTO.length)%FOTO.length;const q=FOTO[bi];$('bI').src=q.f;$('bI').alt=q.h.baslik;$('bT').textContent=q.h.baslik;$('bD').textContent=q.h.tarih||'';$('big').classList.remove('hide');$('bN').focus()}
+$('toWall').onclick=wall;$('wB').onclick=()=>$('wall').classList.add('hide');$('bX').onclick=()=>$('big').classList.add('hide');$('bP').onclick=()=>big(bi-1);$('bN').onclick=()=>big(bi+1);
+addEventListener('keydown',e=>{const B=!$('big').classList.contains('hide');if(e.key==='Escape')$(B?'big':'wall').classList.add('hide');if(B&&e.key==='ArrowLeft')big(bi-1);if(B&&e.key==='ArrowRight')big(bi+1)});
 function finale(){party=true;setTimeout(()=>{if(st==='end')$('fin').classList.remove('hide')},700)}
 function start(){
-  $('cd').classList.add('hide');$('hud').classList.remove('hide');$('cnt').textContent=gotG()+'/'+NG;
+  $('cd').classList.add('hide');$('hud').classList.remove('hide');$('ses').classList.remove('hide');muzik();$('cnt').textContent=gotG()+'/'+NG;
   party=false;if(nb){has=true;st='walk';chime()}else{has=kissed=given=false;it=0;st='intro'}
 }
 cv.addEventListener('pointerdown',openGift);
